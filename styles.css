@@ -65,11 +65,14 @@ svg { display: block; width: 1.1em; height: 1.1em; flex: none; }
 .local-dot { margin-top: 6px; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #82d3ac; box-shadow: 0 0 0 4px #243330; }
 main { min-width: 0; }
 .topbar { min-height: 72px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px clamp(22px, 4vw, 58px); border-bottom: 1px solid #26272a; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--muted); }
 .breadcrumb strong { color: var(--text); font-weight: 600; }
 .separator { color: #777780; }
 .button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 38px; padding: 7px 13px; border-radius: 8px; border: 1px solid var(--border); color: var(--text); background: transparent; font-size: 13px; font-weight: 700; }
 .button:hover { background: #27292e; }
+.language-switch { color: var(--muted); text-decoration: none; padding-inline: 9px; }
+.language-switch:hover { color: var(--text); }
 .primary { color: #1e140e; background: var(--accent); border-color: var(--accent); white-space: nowrap; }
 .primary:hover { background: #ffac80; border-color: #ffac80; }
 .content { max-width: 1450px; margin: 0 auto; padding: 32px clamp(22px, 4vw, 58px) 0; }
@@ -88,9 +91,9 @@ main { min-width: 0; }
 .hero::after { content: ""; position: absolute; z-index: -1; inset: 0; opacity: .55; background: radial-gradient(circle, #b6744e 1px, transparent 1.3px) 0 0 / 18px 18px; mask-image: linear-gradient(90deg, transparent 46%, #000); }
 .hero-copy { position: relative; z-index: 1; }
 .eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 11px; color: var(--accent-soft); font-size: 10px; font-weight: 750; letter-spacing: .19em; text-transform: uppercase; }
-.eyebrow span { width: 15px; height: 1px; background: var(--accent); }
+.eyebrow > span:first-child { width: 15px; height: 1px; background: var(--accent); }
 .hero h1 { margin: 0; font-size: clamp(31px, 5.1vw, 65px); line-height: 1.04; letter-spacing: -.055em; font-weight: 700; overflow-wrap: anywhere; }
-.hero h1 span { color: var(--accent); }
+.hero h1 span:last-child { color: var(--accent); }
 .hero-copy > p:last-child { max-width: 45ch; margin: 13px 0 0; color: #d2c1ba; font-size: 15px; }
 .hero-art { position: absolute; width: 290px; height: 290px; right: clamp(-25px, 5vw, 85px); top: 50%; transform: translateY(-50%) rotate(-16deg); }
 .orbit { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid #f69c6957; }

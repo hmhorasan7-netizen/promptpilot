@@ -1,6 +1,6 @@
 # PromptPilot
 
-PromptPilot is an open-source workspace for collecting and reusing AI prompts. It combines a searchable library, a responsive dark interface, and browser-local storage in a small static web app. The app interface is in German.
+PromptPilot is an open-source workspace for collecting and reusing AI prompts. It combines a searchable library, a responsive dark interface, and browser-local storage in a small static web app. The interface and starter prompts are available in English and German.
 
 ## Features
 
@@ -13,7 +13,9 @@ PromptPilot is an open-source workspace for collecting and reusing AI prompts. I
 
 ## Getting started
 
-Open PromptPilot in a modern browser. Select **Neuer Prompt** to add a title, choose a category, and enter the prompt. Use **Kopieren** on a card to copy its contents, or use the pencil and bin icons to edit or delete it.
+Open [PromptPilot in English](https://hmhorasan7-netizen.github.io/promptpilot/?lang=en) or use the **EN / DE** control in the app header. The language choice is remembered in your browser. Both versions use the same library and keep your own prompt text unchanged.
+
+Select **New prompt** to add a title, choose a category, and enter the prompt. Use **Copy** on a card to copy its contents, or use the pencil and bin icons to edit or delete it.
 
 The library is stored in `localStorage` for this site and browser profile. PromptPilot uses no backend, accounts, analytics, or API keys. The library persists across reloads. Clearing site data removes saved changes, and other browsers and devices have their own libraries.
 
@@ -45,6 +47,7 @@ The root contains `index.html` and `.nojekyll`. Relative asset URLs support the 
 | [index.html](index.html) | Page structure, prompt cards, and dialogs |
 | [styles.css](styles.css) | Dark theme and responsive layout |
 | [app.js](app.js) | Starter prompts, filters, editing, storage, and clipboard |
+| [i18n.js](i18n.js) | Interface translations and language preference |
 | [favicon.svg](favicon.svg) | Browser tab icon |
 
 ## Contributing

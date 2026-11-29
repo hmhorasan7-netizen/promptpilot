@@ -1,10 +1,12 @@
+import { labels, language, translatePage } from './i18n.js';
+
 const storageKey = 'promptpilot.library.v1';
 const categories = {
-  writing: { label: 'Schreiben', icon: 'pen' },
-  code: { label: 'Programmieren', icon: 'code' },
-  work: { label: 'Produktivität', icon: 'layers' },
-  creative: { label: 'Kreativität', icon: 'spark' },
-  learn: { label: 'Lernen', icon: 'book' },
+  writing: { label: labels.categories.writing, icon: 'pen' },
+  code: { label: labels.categories.code, icon: 'code' },
+  work: { label: labels.categories.work, icon: 'layers' },
+  creative: { label: labels.categories.creative, icon: 'spark' },
+  learn: { label: labels.categories.learn, icon: 'book' },
 };
 
 const starterPrompts = [
@@ -33,6 +35,43 @@ const starterPrompts = [
     body: 'Entwirf eine E-Mail an [Empfänger] mit dem Ziel [Ziel]. Verwende einen freundlichen, professionellen Ton und eine klare Bitte. Schlage zwei passende Betreffzeilen vor.',
   },
 ];
+
+const englishStarters = {
+  "starter-1": {
+    "title": "Make writing clearer",
+    "body": "Revise the following text for [audience]. Make the writing concise and clear, and use an active voice. Preserve the main point and tone. Then highlight the three most important changes.\n\nText: [paste text]"
+  },
+  "starter-2": {
+    "title": "Code review",
+    "body": "Review the code below for bugs, edge cases, and readability. Order your findings by impact and explain a possible fix for each one.\n\nLanguage: [language]\nCode: [paste code]"
+  },
+  "starter-3": {
+    "title": "Summarize a meeting",
+    "body": "Summarize the following meeting notes. Group them into decisions, next steps, and open questions. Include owners and deadlines where the notes specify them.\n\nNotes: [paste notes]"
+  },
+  "starter-4": {
+    "title": "Generate ideas",
+    "body": "Come up with ten different ideas about [topic] for [audience]. Explain each idea in one sentence. Then select three approaches with different strengths."
+  },
+  "starter-5": {
+    "title": "Explain a topic simply",
+    "body": "Explain [topic] so I can follow without prior knowledge. Start with an everyday example. End with three short questions to check my understanding."
+  },
+  "starter-6": {
+    "title": "Draft an email",
+    "body": "Draft an email to [recipient] with the goal of [goal]. Use a friendly, professional tone and make the request clear. Suggest two subject lines."
+  }
+};
+const starterById = new Map(starterPrompts.map((prompt) => [prompt.id, prompt]));
+
+function localizePrompt(prompt) {
+  if (language !== 'en') return prompt;
+  const original = starterById.get(prompt.id);
+  if (original?.title === prompt.title && original.body === prompt.body) {
+    return { ...prompt, ...englishStarters[prompt.id] };
+  }
+  return prompt;
+}
 
 const icons = {
   pilot: '<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>',
@@ -90,7 +129,7 @@ function loadLibrary() {
   try {
     prompts = readLibrary();
   } catch {
-    announce('Auf die gespeicherte Bibliothek konnte nicht zugegriffen werden.');
+    announce(labels.libraryError);
   }
 }
 
@@ -101,7 +140,7 @@ function changeLibrary(change, errorElement) {
     prompts = next;
     return true;
   } catch {
-    showError(errorElement, 'Änderung konnte nicht gespeichert werden. Prüfe den Browserspeicher und versuche es erneut.');
+    showError(errorElement, labels.saveError);
     return false;
   }
 }
@@ -135,17 +174,18 @@ function addCategoryButton(key, label, icon) {
 }
 
 function render() {
-  const terms = search.value.toLocaleLowerCase('de').trim().split(/\s+/).filter(Boolean);
-  const label = selectedCategory === 'all' ? 'Alle Prompts' : categories[selectedCategory].label;
+  const terms = search.value.toLocaleLowerCase(language).trim().split(/\s+/).filter(Boolean);
+  const label = selectedCategory === 'all' ? labels.allPrompts : categories[selectedCategory].label;
   element('breadcrumb').textContent = label;
   element('collection-title').textContent = label;
 
   const counts = new Map([['all', prompts.length]]);
   const visible = [];
-  for (const prompt of prompts) {
+  for (const storedPrompt of prompts) {
+    const prompt = localizePrompt(storedPrompt);
     counts.set(prompt.category, (counts.get(prompt.category) ?? 0) + 1);
     if (selectedCategory !== 'all' && selectedCategory !== prompt.category) continue;
-    const text = `${prompt.title} ${prompt.body} ${categories[prompt.category].label}`.toLocaleLowerCase('de');
+    const text = `${prompt.title} ${prompt.body} ${categories[prompt.category].label}`.toLocaleLowerCase(language);
     if (terms.every((term) => text.includes(term))) visible.push(prompt);
   }
 
@@ -166,13 +206,13 @@ function render() {
 
 function renderEmpty(isSearching) {
   if (isSearching) {
-    element('empty-title').textContent = 'Keine Treffer';
-    element('empty-description').textContent = 'Versuche es mit einem anderen Suchbegriff.';
-    element('empty-action').textContent = 'Suche zurücksetzen';
+    element('empty-title').textContent = labels.noResults;
+    element('empty-description').textContent = labels.trySearch;
+    element('empty-action').textContent = labels.resetSearch;
   } else {
-    element('empty-title').textContent = 'Noch keine Prompts';
-    element('empty-description').textContent = 'Lege deinen ersten Prompt für diese Ansicht an.';
-    element('empty-action').textContent = 'Neuer Prompt';
+    element('empty-title').textContent = labels.emptyLibrary;
+    element('empty-description').textContent = labels.firstPrompt;
+    element('empty-action').textContent = labels.newPrompt;
   }
 }
 
@@ -187,8 +227,10 @@ function makeCard(prompt) {
   putIcon(card.querySelector('.category-icon'), category.icon);
   fillIcons(card);
 
-  for (const [action, label] of Object.entries({ copy: 'Kopieren', edit: 'Bearbeiten', delete: 'Löschen' })) {
-    card.querySelector(`[data-action="${action}"]`).setAttribute('aria-label', `${label} – ${prompt.title}`);
+  for (const [action, label] of Object.entries(labels.actions)) {
+    const button = card.querySelector(`[data-action="${action}"]`);
+    button.setAttribute('aria-label', `${label} – ${prompt.title}`);
+    if (button.hasAttribute('title')) button.title = label;
   }
   return card;
 }
@@ -208,7 +250,7 @@ function openEditor(prompt) {
   editingId = prompt?.id ?? null;
   editorForm.reset();
   showError(element('editor-error'));
-  element('editor-title').textContent = prompt ? 'Prompt bearbeiten' : 'Neuer Prompt';
+  element('editor-title').textContent = prompt ? labels.editPrompt : labels.newPrompt;
   element('prompt-title').value = prompt?.title ?? '';
   categoryField.value = prompt?.category ?? (selectedCategory === 'all' ? 'writing' : selectedCategory);
   element('prompt-body').value = prompt?.body ?? '';
@@ -217,7 +259,7 @@ function openEditor(prompt) {
 
 function openDeleteDialog(prompt) {
   deletingId = prompt.id;
-  element('delete-description').textContent = `„${prompt.title}“ wird aus deiner Bibliothek entfernt.`;
+  element('delete-description').textContent = labels.deleteDescription(prompt.title);
   showError(element('delete-error'));
   deleteDialog.showModal();
 }
@@ -225,7 +267,7 @@ function openDeleteDialog(prompt) {
 async function copyPrompt(prompt) {
   try {
     await navigator.clipboard.writeText(prompt.body);
-    announce('Prompt kopiert.');
+    announce(labels.copied);
   } catch {
     const field = element('manual-copy');
     field.value = prompt.body;
@@ -235,8 +277,9 @@ async function copyPrompt(prompt) {
   }
 }
 
+translatePage();
 fillIcons(document);
-addCategoryButton('all', 'Alle Prompts', 'grid');
+addCategoryButton('all', labels.allPrompts, 'grid');
 for (const [key, { label, icon }] of Object.entries(categories)) {
   addCategoryButton(key, label, icon);
   categoryField.add(new Option(label, key));
@@ -262,8 +305,9 @@ for (const button of document.querySelectorAll('[data-close]')) {
 grid.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-action]');
   if (!button) return;
-  const prompt = prompts.find(({ id }) => id === button.closest('.card').dataset.id);
-  if (!prompt) return;
+  const storedPrompt = prompts.find(({ id }) => id === button.closest('.card').dataset.id);
+  if (!storedPrompt) return;
+  const prompt = localizePrompt(storedPrompt);
 
   if (button.dataset.action === 'copy') copyPrompt(prompt);
   if (button.dataset.action === 'edit') openEditor(prompt);
@@ -278,7 +322,7 @@ editorForm.addEventListener('submit', (event) => {
   const category = form.get('category');
   const error = element('editor-error');
   if (!title || !body.trim() || !Object.hasOwn(categories, category)) {
-    showError(error, 'Gib einen Titel und einen Prompt-Text ein und wähle eine Kategorie.');
+    showError(error, labels.validationError);
     (!title ? element('prompt-title') : !body.trim() ? element('prompt-body') : categoryField).focus();
     return;
   }
@@ -287,7 +331,12 @@ editorForm.addEventListener('submit', (event) => {
   const replaceOrAdd = (records) => {
     if (!editingId) return [record, ...records];
     if (!records.some(({ id }) => id === editingId)) throw new Error('Prompt was removed');
-    return records.map((current) => current.id === editingId ? record : current);
+    return records.map((current) => {
+      if (current.id !== editingId) return current;
+      const displayed = localizePrompt(current);
+      if (displayed.title === title && displayed.body === body) return { ...current, category };
+      return record;
+    });
   };
 
   if (!changeLibrary(replaceOrAdd, error)) return;
@@ -297,7 +346,7 @@ editorForm.addEventListener('submit', (event) => {
   render();
   const savedCard = Array.from(grid.children).find((card) => card.dataset.id === record.id);
   (savedCard?.querySelector('[data-action="edit"]') ?? newPrompt).focus();
-  announce(editingId ? 'Änderungen gespeichert.' : 'Prompt erstellt.');
+  announce(editingId ? labels.saved : labels.created);
 });
 
 element('confirm-delete').addEventListener('click', () => {
@@ -305,7 +354,7 @@ element('confirm-delete').addEventListener('click', () => {
   deleteDialog.close();
   render();
   (grid.querySelector('[data-action="delete"]') ?? element('empty-action')).focus();
-  announce('Prompt gelöscht.');
+  announce(labels.deleted);
 });
 
 document.addEventListener('keydown', (event) => {
