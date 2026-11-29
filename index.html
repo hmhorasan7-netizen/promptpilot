@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101113">
+  <meta name="description" content="Deine persönliche Bibliothek für KI-Prompts. Sammle, organisiere und verwende deine besten Prompts erneut.">
+  <title>PromptPilot – Deine Prompt-Bibliothek</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#library">Zur Bibliothek springen</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" data-icon="pilot"></span>
+        <div><strong>Prompt<span>Pilot</span></strong><small>Prompt Workspace</small></div>
+      </div>
+      <nav aria-label="Kategorien">
+        <p class="nav-label">Bibliothek</p>
+        <div id="all-category"></div>
+        <p class="nav-label category-label">Kategorien</p>
+        <div id="categories"></div>
+      </nav>
+      <div class="sidebar-footer"><span class="local-dot"></span><div><strong>Lokal gespeichert</strong><small>Daten bleiben in diesem Browser</small></div></div>
+    </aside>
+
+    <main id="library" tabindex="-1">
+      <header class="topbar">
+        <span class="breadcrumb"><span data-icon="grid"></span> Bibliothek <span class="separator">/</span> <strong id="breadcrumb">Alle Prompts</strong></span>
+        <button class="button primary" id="new-prompt" type="button"><span data-icon="plus"></span> Neuer Prompt</button>
+      </header>
+      <div class="content">
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span></span> Dein Prompt-Workspace</p>
+            <h1 id="page-title">Prompt-Bibliothek<span>.</span></h1>
+            <p>Sammle deine besten Prompts, finde sie sofort und nutze sie immer wieder.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><i class="orbit outer"></i><i class="orbit middle"></i><i class="orbit inner"></i><i class="orbit axis"></i><i class="satellite sat-one"></i><i class="satellite sat-two"></i><i class="satellite sat-three"></i><span class="hero-mark" data-icon="pilot"></span></div>
+        </section>
+
+        <section class="collection" aria-labelledby="collection-title">
+          <div class="collection-heading">
+            <div class="collection-title"><h2 id="collection-title">Alle Prompts</h2><span class="count" id="count" role="status">0</span></div>
+            <div class="search">
+              <span data-icon="search"></span>
+              <input type="search" id="search" aria-label="Prompts suchen" placeholder="Prompts suchen…" autocomplete="off" aria-keyshortcuts="/">
+              <kbd aria-hidden="true">/</kbd>
+            </div>
+          </div>
+          <div id="prompts" class="prompts"></div>
+          <div class="empty" id="empty" hidden>
+            <div class="empty-icon" data-icon="search"></div>
+            <h3 id="empty-title"></h3>
+            <p id="empty-description"></p>
+            <button class="button secondary" id="empty-action" type="button"></button>
+          </div>
+          <noscript><p>Aktiviere JavaScript, um deine Prompt-Bibliothek zu verwenden.</p></noscript>
+        </section>
+        <footer class="footer"><span>PromptPilot</span><a href="https://github.com/hmhorasan7-netizen/promptpilot"><span data-icon="github"></span> GitHub</a></footer>
+      </div>
+    </main>
+  </div>
+
+  <template id="prompt-template">
+    <article class="card">
+      <div class="card-top"><span class="category-icon"></span><span class="tag"></span></div>
+      <h3></h3>
+      <p class="excerpt"></p>
+      <div class="card-actions">
+        <button type="button" class="button copy" data-action="copy"><span data-icon="copy"></span> Kopieren</button>
+        <div class="edit-actions">
+          <button type="button" class="button icon-button" data-action="edit" title="Bearbeiten"><span data-icon="edit"></span></button>
+          <button type="button" class="button icon-button delete-button" data-action="delete" title="Löschen"><span data-icon="trash"></span></button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <div class="dialog-heading">
+        <h2 id="editor-title"></h2>
+        <button class="button icon-button" type="button" data-close aria-label="Schließen"><span data-icon="close"></span></button>
+      </div>
+      <label for="prompt-title">Titel</label>
+      <input id="prompt-title" name="title" required maxlength="100" placeholder="z. B. Newsletter-Entwurf" autofocus>
+      <label for="prompt-category">Kategorie</label>
+      <select id="prompt-category" name="category" required></select>
+      <label for="prompt-body">Prompt</label>
+      <textarea id="prompt-body" name="body" rows="7" required placeholder="Schreibe oder füge deinen Prompt hier ein…"></textarea>
+      <p class="form-error" id="editor-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button secondary" type="button" data-close>Abbrechen</button>
+        <button class="button primary" type="submit">Prompt speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <div class="dialog-heading"><h2 id="delete-title">Prompt löschen?</h2></div>
+    <p class="delete-description" id="delete-description"></p>
+    <p class="form-error" id="delete-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="button secondary" type="button" data-close autofocus>Abbrechen</button>
+      <button class="button danger" type="button" id="confirm-delete">Löschen</button>
+    </div>
+  </dialog>
+
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <div class="dialog-heading"><h2 id="copy-title">Prompt manuell kopieren</h2></div>
+    <p class="delete-description">Der Browser hat den automatischen Zugriff auf die Zwischenablage blockiert.</p>
+    <textarea id="manual-copy" readonly rows="7" aria-label="Prompt zum manuellen Kopieren"></textarea>
+    <div class="dialog-actions"><button class="button secondary" type="button" data-close>Schließen</button></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
